@@ -10,4 +10,9 @@ font-awesome-include: true # make this false if you don't need font-awesome
 # Build settings
 markdown: kramdown
 
+# Plugins
+plugins:
+  - jekyll-sitemap
+  - jekyll-seo-tag
+
 exclude: ["README.md"]
