@@ -18,16 +18,16 @@
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠙⠋⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 ```
 
-This set of script has been inspired by [fwknop](https://github.com/mrash/fwknop/) and [pyknock](https://github.com/Snawoot/pyknock) that are port knocking solutions based around the single packet authorization approach. [Here](https://plinioseniore.github.io/capyknock/) a blog post.
+This set of scripts has been inspired by [fwknop](https://github.com/mrash/fwknop/) and [pyknock](https://github.com/Snawoot/pyknock) that are port knocking solutions based around the single packet authorization approach. [Here](https://plinioseniore.github.io/capyknock/) a blog post.
 
 ## Single Packet Authorization
 
-The single packet authorization (SPA) is an authentication approach that use a single encrypted packet to request access to a service behind a drop-any firewall filter. Implemented over a connectionless socket and without any reply, allow a stealth approach and can be used to shield frequently scanned TCP servers, like SSH.
-This approach reduce the opportunity to leverage 0-days or unpatched vulnerabilities as well as will keep logs cleaner.
+The single packet authorization (SPA) is an authentication approach that uses a single encrypted packet to request access to a service behind a drop-any firewall filter. Implemented over a connectionless socket and without any reply, allows a stealth approach and can be used to shield frequently scanned TCP servers, like SSH.
+This approach reduces the opportunity to leverage 0-days or unpatched vulnerabilities as well as will keep logs cleaner.
 
 ## Implementation
 
-The client communicate with the server sending a single UDP packet encrypted with a symmetric key and including in its payload an OTP value generated externally (like Microsoft Authenticator, Google Authenticator or any other time based OTP app). The server scans UDP message via [Scapy](https://github.com/secdev/scapy), without having an listening socket, try to decrypt the message and validate the OTP code.
+The client communicates with the server sending a single UDP packet encrypted with a symmetric key and including in its payload an OTP value generated externally (like Microsoft Authenticator, Google Authenticator or any other time based OTP app). The server scans UDP message via [Scapy](https://github.com/secdev/scapy), without having an listening socket, tries to decrypt the message and validate the OTP code.
 
 If successful, it will allow the client IP address in the firewall, so that as next step a TCP connection to the desired service can be started.
 
@@ -46,7 +46,7 @@ The following features are supported:
 - Multiple users can be defined in the Server configuration file, each user with its own symmetric key
 - Server side control of the allowed ports to open
 - Keygen to ease the configuration
-- Resistance to replay attack, reused TOTP are discarded
+- Resistance to replay attack, reused TOTPs are discarded
 
 By design, capyknock is currently not resistant to MITM. To avoid dependency from external services, the client doesn't encode in the payload its IP address and the server trust the one included in the IP header. So potentially, a MITM is possible changing the IP header. Is it assumed that MITM is an edge case for a tool like capyknock where the main goal is to reduce the attack surface from external scanners.
 
@@ -80,9 +80,9 @@ Then run the capyknock_client py script as needed, read [FIRSTRUN.md](FIRSTRUN.m
 
 ## Why capyknock
 
-There is no longer active development of [fwknop](https://github.com/mrash/fwknop/), that is still based on iptables and have no Windows server implementation. Rather [pyknock](https://github.com/Snawoot/pyknock) is designed for your own access and doesn't fit much a multi user scenario.
+There is no longer active development of [fwknop](https://github.com/mrash/fwknop/), that is still based on iptables and has no Windows server implementation. Rather [pyknock](https://github.com/Snawoot/pyknock) is designed for your own access and doesn't fit much a multi user scenario.
 
-The use of Python ease the changes that can be required to fit your own needs. As example, modifying the action right after the authentication is successful.
+The use of Python eases the changes that can be required to fit your own needs. As example, modifying the action right after the authentication is successful.
 
 ## Supported Operative Systems
 
@@ -138,45 +138,45 @@ A single instance shall protect a single port (*target_server_port*), use multip
 
 Here the main steps of the workflow, for more details refer to the code of server and client itself:
 
-The Client load the configuration file and check if the TCP port is already open, if so calls [nextauthentication(ip, port)](https://github.com/plinioseniore/capyknock/blob/main/capyknock_client.py#L144) and terminate itself :
-- If the target TCP port is not open, Client ask the user to insert the OTP code and send the encrypted JSON. It wait for few seconds and then check again if the TCP port is open, it will loop asking a new OTP till the target TCP port is found open.
+The Client loads the configuration file and check if the TCP port is already open, if so calls [nextauthentication(ip, port)](https://github.com/plinioseniore/capyknock/blob/main/capyknock_client.py#L144) and terminate itself :
+- If the target TCP port is not open, Client ask the user to insert the OTP code and send the encrypted JSON. It waits for few seconds and then check again if the TCP port is open, it will loop asking a new OTP till the target TCP port is found open.
 - Once the TCP port is found open, calls [nextauthentication(ip, port)](https://github.com/plinioseniore/capyknock/blob/main/capyknock_client.py#L144) and terminate itself. By default the [nextauthentication(ip, port)](https://github.com/plinioseniore/capyknock/blob/main/capyknock_nextaction.py) is empty, so you once the client close you can proceed connecting with the TCP service.
 
-The server load the configuration and reads from libcap the UDP packets, if receive a JSON with the two expected fields it checks the following :
+The Server loads the configuration and reads from libcap the UDP packets, if receive a JSON with the two expected fields it checks the following :
 - It looks for a match of the username and if found, try to decrypt the payload with the associated symmetric key
-- If decrypts succed, look for the OTP in the payload (that is a JSON itself)
-- It calculate the current OTP with the associated key and compare with the OTP received from the client
-- If above things are fine, create a allow entry in the firewall. This unless the IP is already within the allowed ones
+- If decrypts succeeds, look for the OTP in the payload (that is a JSON itself)
+- It calculates the current OTP with the associated key and compares with the OTP received from the client
+- If above things are fine, creates a allow entry in the firewall. This unless the IP is already within the allowed ones
 - Every 12 hours goes for a firewall clean up, rules older than 2 days and with no active connection are deleted
-- It listen for banrequest on localhost only, to be used by the inner authentication methond (like SSH fail2ban/IPBan) to request to ban an IP previously allowed by capyknock.
+- It listens for banrequest on localhost only, to be used by the inner authentication method (like SSH fail2ban/IPBan) to request to ban an IP previously allowed by capyknock.
 
 > WARNING! The username is in plaintext rather the payload is encrypted, so use a random username and not a real username in the server (like a Windows/SSH user). The configuration file generated with `capyknock_keygen.py` create a random username and then ask for a nickname. The nickname is not shared and is used in the configuration file as informative field, so that you can recall the user behind the random username.
 
-The server keep a list of allowed IP address that is refreshed from the firewall at boot and every 12 hours, restarting the service does not affect IP already allowed and existing connections. Rather banned IPs are only in memory and can be reset with a reboot.
+The server keeps a list of allowed IP address that is refreshed from the firewall at boot and every 12 hours, restarting the service does not affect IP already allowed and existing connections. Rather banned IPs are only in memory and can be reset with a reboot.
 
 ## Architecture 
 
-Capyknock best usage is on a proxy server with a private connection (physical or tunnelled) to the server that host the service to protect. This architecture decouple the attack surface of capyknock from the one of the protected service. Anyhow capyknock can also run on the same server.
+Capyknock best usage is on a proxy server with a private connection (physical or tunnelled) to the server that hosts the service to protect. This architecture decouples the attack surface of capyknock from the one of the protected service. Anyhow capyknock can also run on the same server.
 
 > SECURITY NOTICE
 > To access the firewall and read from libcap, the code shall run with admin rights. In the current implementation, there is a single process that handle the messages sniffed via libcap, decrypt and then manipulate the firewall.
-> Running capyknock doesn't reveal to an external scan that the code is running, so is not possible for an external actor to identify the presence of this service and leverage any potential vulnerability. Anyhow the attack surface is the code itself and the the dependencies, that could be potentially exploited with a crafted message that address a specific vulnerability that could be there now or in the future.
+> Running capyknock doesn't reveal to an external scan that the code is running, so is not possible for an external actor to identify the presence of this service and leverage any potential vulnerability. Anyhow the attack surface is the code itself and the dependencies, that could be potentially exploited with a crafted message that address a specific vulnerability that could be there now or in the future.
 
 The server doesn't send any response, so you can set the firewall to block any outbound connection for the server process. Incoming UDP packets are sniffed directly via libcap/Scapy and so is not required a specific allow rule for the inbound UDP packets, at same time, restricting inbound internet access for the process may result in Scapy not being able to access libcap.
-When creating those rules in the firewall, ensure that they don't match the [rule prefix](https://github.com/plinioseniore/capyknock/blob/main/capyknock_winfirewall.py#L184) otherwise you can get errors while the server try to manipulate the rules.
+When creating those rules in the firewall, ensure that they don't match the [rule prefix](https://github.com/plinioseniore/capyknock/blob/main/capyknock_winfirewall.py#L184) otherwise you can get errors while the server tries to manipulate the rules.
 
 ## Code Review
 
-The code has been reviewed with free tier of Gemini, Copilot and Github Copilot. While Gemini and Copilot has given similar results, Github Copilot gave quite a different review, but none of those highlithed that the code is a single process running with administrative priviledges.
+The code has been reviewed with free tier of Gemini, Copilot and Github Copilot. While Gemini and Copilot have given similar results, Github Copilot gave quite a different review, but none of those highlighted that the code is a single process running with administrative privileges.
 
-Running your own code review with those LLMs will likely gives similar results, here some notes that have not been considered and the reson behind:
- - Add a timestamp to the TOTP in the queue that prevents reusage. While adding a timestamp can reduce the validity window from 30s to a shorter one, this will not prevent an attacker to flood the server with valid request that can saturate the queue of used TOTP. To reach that point the attacker should have the keys and so is already able to craft a valid packet, it has no need to overfill the queue to reuse a TOTP sniffed from a previous packet. The TOTP is included in the encrypted payload, so pure sniffing is not applicable and reply the same packet within the validity windows will not overfill the queue.
- - Encrypt the username and verify the received packet against all the keys. The username is in clear and is suggested to be random (with a nickname that instead is private and will help to identify the user behind), this is seen as a Denial of Service vector. An attacker can use a sniffed username to have capyknock to evaluate the packet and burn CPU. Having the username encrypted is not really a fix, because it will require to verify a packet against all the keys, so that any packet will need to be evaluated, so DoS is still an option and is even amplified. The current implementation requries that the username is sniffed before be able to craft packet that will be processed and so attempt a DoS.
+Running your own code review with those LLMs will likely give similar results, here some notes that have not been considered and the reson behind:
+ - Add a timestamp to the TOTP in the queue that prevents reuse. While adding a timestamp can reduce the validity window from 30s to a shorter one, this will not prevent an attacker to flooding the server with valid request that can saturate the queue of used TOTP. To reach that point the attacker should have the keys and so is already able to craft a valid packet, it has no need to overfill the queue to reuse a TOTP sniffed from a previous packet. The TOTP is included in the encrypted payload, so pure sniffing is not applicable and replying the same packet within the validity windows will not overfill the queue.
+ - Encrypt the username and verify the received packet against all the keys. The username is in clear and is suggested to be random (with a nickname that instead is private and will help to identify the user behind), this is seen as a Denial of Service vector. An attacker can use a sniffed username to have capyknock to evaluate the packet and burn CPU. Having the username encrypted is not really a fix, because it will require to verify a packet against all the keys, so that any packet will need to be evaluated, so DoS is still an option and is even amplified. The current implementation requires that the username is sniffed before be able to craft packets that will be processed and so attempt a DoS.
  - Add validation for external input in the functions even if the validation is done before passing the arguments. Generally speaking would be better to have redundancies in the validation than risk a missing validation, but in this specific case the function are used into a single path flow. There isn't a real risk that function get called by a branch path of the flow and miss a validation.
  
 Something have instead been incldued, here some:
  - Use a Queue and not a Dequeue for the incoming packet, use a get() with timeout option instead of the sleep().
- - Use a single Queue that includes all the information to be processed and not two Dequeues that can loss synch.
+ - Use a single Queue that includes all the information to be processed and not two Deque that can lose synch.
  - Removing the shadowing of logging function.
 
 ## ASCII Art

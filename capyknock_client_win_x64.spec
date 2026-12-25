@@ -10,7 +10,12 @@ a_client = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=[],
+    excludes=[
+        'torch', 'transformers', 'scipy', 'numpy', 'pandas',
+        'matplotlib', 'sklearn', 'tkinter', 'sympy',
+        'botocore', 'boto3', 'lxml', 'openpyxl', 'onnxruntime',
+        'tensorflow', 'win32com'
+    ],
     noarchive=False,
     optimize=0,
 )
@@ -43,7 +48,12 @@ a_qrcode = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=[],
+    excludes=[
+        'torch', 'transformers', 'scipy', 'numpy', 'pandas',
+        'matplotlib', 'sklearn', 'tkinter', 'sympy',
+        'botocore', 'boto3', 'lxml', 'openpyxl', 'onnxruntime',
+        'tensorflow', 'win32com'
+    ],
     noarchive=False,
     optimize=0,
 )
@@ -76,6 +86,11 @@ coll = COLLECT(
     a_qrcode.datas,	
     strip=False,
     upx=True,
-    upx_exclude=[],
+    excludes=[
+        'torch', 'transformers', 'scipy', 'numpy', 'pandas',
+        'matplotlib', 'sklearn', 'tkinter', 'sympy',
+        'botocore', 'boto3', 'lxml', 'openpyxl', 'onnxruntime',
+        'tensorflow', 'win32com'
+    ],
     name='capyknock_client',
 )

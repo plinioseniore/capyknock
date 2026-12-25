@@ -34,7 +34,10 @@ def printbanner(pbanner):
     else:
         print(banner[pbanner])
 
-from scapy.all import AsyncSniffer, IP, UDP, conf
+
+from scapy.sendrecv import AsyncSniffer
+from scapy.layers.inet import IP, UDP
+from scapy.config import conf
 from cryptography.fernet import Fernet
 from collections import deque
 from datetime import datetime

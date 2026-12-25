@@ -10,7 +10,12 @@ a_server = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=[],
+    excludes=[
+        'torch', 'transformers', 'scipy', 'numpy', 'pandas',
+        'matplotlib', 'sklearn', 'PIL', 'tkinter', 'sympy',
+        'botocore', 'boto3', 'lxml', 'openpyxl', 'onnxruntime',
+        'tensorflow', 'win32com'
+    ],
     noarchive=False,
     optimize=0,
 )
@@ -42,7 +47,12 @@ a_keygen = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=[],
+    excludes=[
+        'torch', 'transformers', 'scipy', 'numpy', 'pandas',
+        'matplotlib', 'sklearn', 'PIL', 'tkinter', 'sympy',
+        'botocore', 'boto3', 'lxml', 'openpyxl', 'onnxruntime',
+        'tensorflow', 'win32com'
+    ],
     noarchive=False,
     optimize=0,
 )
@@ -74,7 +84,12 @@ a_bainip = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=[],
+    excludes=[
+        'torch', 'transformers', 'scipy', 'numpy', 'pandas',
+        'matplotlib', 'sklearn', 'PIL', 'tkinter', 'sympy',
+        'botocore', 'boto3', 'lxml', 'openpyxl', 'onnxruntime',
+        'tensorflow', 'win32com'
+    ],
     noarchive=False,
     optimize=0,
 )
