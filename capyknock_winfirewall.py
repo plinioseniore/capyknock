@@ -32,6 +32,13 @@
 import subprocess
 from datetime import datetime, timedelta
 from collections import deque
+import logging
+logs = logging.getLogger("daily_logger")
+
+# Custom logging, log class is defined in capyknock_server.py
+def printlog(message):
+    print(message)              # Print to console
+    logs.info(message)          # Log to file
 
 # Create a new firewall rule
 #  
@@ -47,8 +54,10 @@ def add_firewall_rule(rule_name, ip_address, port):
     ]
     try:
         subprocess.run(command, check=True)
+        printlog(f" >>>> add_firewall_rule({rule_name}, {ip_address}, {port}) : rule add succeeded")
         return True
     except subprocess.CalledProcessError:
+        printlog(f" >>>> add_firewall_rule({rule_name}, {ip_address}, {port}) : rule add failed")
         return False
 
 def firewall_rule_exists(rule_property, rule_name):
@@ -211,17 +220,22 @@ def cleanup_firewall(port):
     nday = ndays()
 
     if(rules):
+        printlog(f" >>>> cleanup_firewall({port}) : firewall rules found")
         for rule in rules:
+            printlog(f" >>>> cleanup_firewall({port}) : processing rule {rule}")
             refdate = int(rule.replace(rule_prefix+ str(port)+"-","")) # Example _capyknock_300 -> 300
             if((nday-refdate)>2):                                       # Rule is older than 2 days
-                
+                printlog(f" >>>> cleanup_firewall({port}) : refdate is {refdate}, nday is {nday}")
                 # Get rule IDs (referred as Name in Windows Firewall)
                 ruleids = firewall_list_rules_ids(rule)
                 for ruleid in ruleids:
+                    printlog(f" >>>> cleanup_firewall({port}) : processing ruleid {ruleid}")
                     # We want to delete the rule only if the IP address contained in it are not currently connected
                     ips = firewall_list_ips("Name", ruleid)
                     for ip in ips:                                      # Loop the firewall rule IPs
+                        printlog(f" >>>> cleanup_firewall({port}) : processing ip {ip}")
                         if ip not in connectedips:                      # If the connected IPs are not in the firewall rule IPs, we can delete the rule
+                            printlog(f" >>>> cleanup_firewall({port}) : deleting ruleid {ruleid}")
                             firewall_rule_delete("Name", ruleid)
                             
                         
