@@ -132,7 +132,7 @@ pyinstaller capyknock_client.spec
 
 See this [step by step guide](FIRSTRUN.md)
 
-A single instance can protect multiple ports (*target_server_port*). At your preference you can runs multiple instances of capyknock, each instance can safeguard multiple ports (that should not overlap between the instances). The current commit does no longer require to use a unique [rule prefix](https://github.com/plinioseniore/capyknock/blob/main/capyknock_winfirewall.py#L184) for each instance, because the port number is now added by default to the rule prefix.
+A single instance shall protect a single port (*target_server_port*), use multiple instances of capyknock to protect multiple ports. The current commit does no longer require to use a unique [rule prefix](https://github.com/plinioseniore/capyknock/blob/main/capyknock_winfirewall.py#L184) for each instance, because the port number is now added by default to the rule prefix.
 
 ## Workflow
 

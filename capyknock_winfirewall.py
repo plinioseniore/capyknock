@@ -54,8 +54,10 @@ def add_firewall_rule(rule_name, ip_address, port):
     ]
     try:
         subprocess.run(command, check=True)
+        printlog(f" >>>> add_firewall_rule({rule_name}, {ip_address}, {port}) : rule add succeeded")
         return True
     except subprocess.CalledProcessError:
+        printlog(f" >>>> add_firewall_rule({rule_name}, {ip_address}, {port}) : rule add failed")
         return False
 
 def firewall_rule_exists(rule_property, rule_name):
